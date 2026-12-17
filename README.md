@@ -1,5 +1,8 @@
 # strims-openapi
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.strims/strims-openapi)](https://central.sonatype.com/artifact/com.strims/strims-openapi)
+[![Build](https://github.com/STRIMS-AB/strims-openapi/actions/workflows/build.yml/badge.svg)](https://github.com/STRIMS-AB/strims-openapi/actions/workflows/build.yml)
+
 **Your OpenAPI document, written by the Java compiler.**
 
 strims-openapi is an annotation processor for Spring MVC, Spring WebFlux and Jakarta REST (JAX-RS). Add one line to
@@ -13,10 +16,6 @@ Javadoc you already write.
   you get a warning on the exact line, saying how to fix it.
 - **Same sources, same bytes.** Output is sorted and stable, so build caches hit and diffs mean something.
 - **Nothing at runtime.** The processor runs inside `javac` and adds no dependency to your application.
-
-> [!NOTE]
-> strims-openapi isn't on Maven Central yet. Until the first release, run `./gradlew publishToMavenLocal` in this
-> repository, add `mavenLocal()` to your repositories and use version `0.1.0-SNAPSHOT`.
 
 ## Quick start
 
