@@ -4,30 +4,31 @@ strims-openapi is published to Maven Central as `com.strims:strims-openapi`, thr
 [Central Portal](https://central.sonatype.com). A published version can never be changed or deleted: if a release
 has a problem, publish the next version.
 
+## Credentials
+
+The [Release workflow](.github/workflows/release.yml) uses the STRIMS-AB organization secrets that bbrun, DRef,
+iconn and regl publish with. They're shared with the organization's public repositories, so this repository needs
+no secrets of its own:
+
+| Secret                   | What it holds                                                          |
+|--------------------------|------------------------------------------------------------------------|
+| `CENTRAL_TOKEN_USER`     | The username of the Central Portal user token                          |
+| `CENTRAL_TOKEN_PASSWORD` | The password of that token                                             |
+| `MAVEN_GPG_PRIVATE_KEY`  | The Strims signing key, `54E20D920B51BAB4` ("Strims <dev@strims.com>") |
+| `MAVEN_GPG_PASSPHRASE`   | The key's passphrase                                                   |
+
+A user token can't be displayed again after it's created, and it expires on the date chosen when it was made, which
+the [user tokens page](https://central.sonatype.com/usertoken) shows. When it expires, generate a new one there and
+update both `CENTRAL_TOKEN_*` organization secrets: every Strims project picks it up.
+
 ## One-time setup
 
-1. **Sign in** to [central.sonatype.com](https://central.sonatype.com).
-2. **Verify the namespace.** Under *Namespaces*, add `com.strims`. The portal shows a verification key: add it as a
-   DNS TXT record on `strims.com`, then click *Verify*. The record can go once the namespace is verified.
-3. **Generate a user token** under *Account* → *Generate User Token*. It's a username and password pair made for
-   publishing, not your login.
-4. **Create a signing key.** Central only accepts signed files, and checks the signatures against public keyservers:
+The token belongs to the Central Portal account, so it can publish to every namespace verified on that account.
+`com.strims` still has to be added to it:
 
-   ```bash
-   gpg --quick-generate-key "STRIMS AB <dev@strims.com>" rsa4096 sign 3y
-   gpg --list-secret-keys --keyid-format long dev@strims.com
-   gpg --keyserver keyserver.ubuntu.com --send-keys <key id>
-   ```
-
-   The key id is the part after `rsa4096/` in the listing.
-5. **Add the secrets** to this repository, under *Settings* → *Secrets and variables* → *Actions*:
-
-   | Secret                   | Value                                               |
-   |--------------------------|-----------------------------------------------------|
-   | `MAVEN_CENTRAL_USERNAME` | The user token's username                           |
-   | `MAVEN_CENTRAL_PASSWORD` | The user token's password                           |
-   | `SIGNING_KEY`            | The output of `gpg --export-secret-keys --armor <key id>`, all of it |
-   | `SIGNING_KEY_PASSWORD`   | The passphrase you gave the key                     |
+1. Sign in to [central.sonatype.com](https://central.sonatype.com) with the account that publishes `org.bbrun`.
+2. Under *Namespaces*, add `com.strims`. The portal shows a verification key: add it as a DNS TXT record on
+   `strims.com`, then click *Verify*. The record can go once the namespace is verified.
 
 ## Each release
 
