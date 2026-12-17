@@ -6,7 +6,7 @@ dependencyResolutionManagement {
     }
 }
 
-// The library itself, published as dev.strims:strims-openapi
+// The library itself, published as com.strims:strims-openapi
 include 'processor'
 
 // Example projects that use the processor exactly like an application would

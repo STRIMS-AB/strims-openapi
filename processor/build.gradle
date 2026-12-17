@@ -1,17 +1,13 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    // Publishes to Maven Central through the Central Portal: see RELEASING.md
+    id 'com.vanniktech.maven.publish' version '0.37.0'
 }
 
 description = 'Compile-time OpenAPI generation for Spring MVC, Spring WebFlux and Jakarta REST'
 
 base {
     archivesName = 'strims-openapi'
-}
-
-java {
-    withSourcesJar()
-    withJavadocJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -22,8 +18,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar') {
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF'
+    }
     manifest {
-        attributes 'Automatic-Module-Name': 'dev.strims.openapi'
+        attributes 'Automatic-Module-Name': 'com.strims.openapi'
     }
 }
 
@@ -55,21 +54,41 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
-publishing {
-    publications {
-        maven(MavenPublication) {
-            artifactId = 'strims-openapi'
-            from components.java
-            pom {
-                name = 'strims-openapi'
-                description = project.description
-                licenses {
-                    license {
-                        name = 'Apache-2.0'
-                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
-                    }
-                }
+mavenPublishing {
+    coordinates(project.group.toString(), 'strims-openapi', project.version.toString())
+
+    // Uploads a deployment that waits on central.sonatype.com until someone clicks "Publish".
+    publishToMavenCentral()
+    // Central requires signatures; snapshots and publishToMavenLocal work without a key.
+    signAllPublications()
+
+    pom {
+        name = 'strims-openapi'
+        description = project.description
+        inceptionYear = '2026'
+        url = 'https://github.com/STRIMS-AB/strims-openapi'
+        licenses {
+            license {
+                name = 'Apache-2.0'
+                url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                distribution = 'repo'
             }
+        }
+        developers {
+            developer {
+                id = 'strims'
+                name = 'STRIMS AB'
+                url = 'https://github.com/STRIMS-AB'
+            }
+        }
+        scm {
+            url = 'https://github.com/STRIMS-AB/strims-openapi'
+            connection = 'scm:git:https://github.com/STRIMS-AB/strims-openapi.git'
+            developerConnection = 'scm:git:ssh://git@github.com/STRIMS-AB/strims-openapi.git'
+        }
+        issueManagement {
+            system = 'GitHub'
+            url = 'https://github.com/STRIMS-AB/strims-openapi/issues'
         }
     }
 }

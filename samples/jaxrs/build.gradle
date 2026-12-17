@@ -5,7 +5,7 @@ plugins {
 dependencies {
     compileOnly 'jakarta.ws.rs:jakarta.ws.rs-api:4.0.0'
 
-    // The only line an application needs. In your project: annotationProcessor 'dev.strims:strims-openapi:<version>'
+    // The only line an application needs. In your project: annotationProcessor 'com.strims:strims-openapi:<version>'
     annotationProcessor project(':processor')
 }
 

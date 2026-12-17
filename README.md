@@ -24,7 +24,7 @@ Gradle:
 
 ```groovy
 dependencies {
-    annotationProcessor 'dev.strims:strims-openapi:0.1.0'
+    annotationProcessor 'com.strims:strims-openapi:0.1.0'
 }
 ```
 
@@ -32,7 +32,7 @@ Gradle Kotlin DSL:
 
 ```kotlin
 dependencies {
-    annotationProcessor("dev.strims:strims-openapi:0.1.0")
+    annotationProcessor("com.strims:strims-openapi:0.1.0")
 }
 ```
 
@@ -45,7 +45,7 @@ Maven:
     <configuration>
         <annotationProcessorPaths>
             <path>
-                <groupId>dev.strims</groupId>
+                <groupId>com.strims</groupId>
                 <artifactId>strims-openapi</artifactId>
                 <version>0.1.0</version>
             </path>
@@ -347,6 +347,7 @@ at the line that's wrong. It needs nothing but `javac`, so it works the same wit
 
 This runs the tests and builds the two samples, [`samples/spring-boot`](samples/spring-boot) and
 [`samples/jaxrs`](samples/jaxrs). Their documents end up in `samples/*/build/classes/java/main/META-INF/`.
+Releases are described in [RELEASING.md](RELEASING.md).
 
 ## License
 
