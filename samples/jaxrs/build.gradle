@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+}
+
+dependencies {
+    compileOnly 'jakarta.ws.rs:jakarta.ws.rs-api:4.0.0'
+
+    // The only line an application needs. In your project: annotationProcessor 'dev.strims:strims-openapi:<version>'
+    annotationProcessor project(':processor')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.compilerArgs += [
+            "-Aopenapi.version=${project.version}",
+            '-Aopenapi.servers=http://localhost:8080',
+    ]
+}
+
+def spec = layout.buildDirectory.file('classes/java/main/META-INF/openapi/openapi.json')
+tasks.register('verifyOpenApi') {
+    description = 'Checks that compiling generated the OpenAPI document.'
+    dependsOn 'classes'
+    doLast {
+        def text = spec.get().asFile.text
+        assert text.contains('"openapi": "3.1.0"')
+        assert text.contains('"/api/books/{isbn}"')
+    }
+}
+tasks.named('check') { dependsOn 'verifyOpenApi' }

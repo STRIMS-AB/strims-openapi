@@ -1,0 +1,14 @@
+rootProject.name = 'strims-openapi'
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+// The library itself, published as dev.strims:strims-openapi
+include 'processor'
+
+// Example projects that use the processor exactly like an application would
+include 'samples:spring-boot'
+include 'samples:jaxrs'
