@@ -1,0 +1,19 @@
+# One pull request a week per ecosystem. The processor's tests compile against Spring, Jakarta REST, Jackson,
+# Bean Validation, swagger and MicroProfile, so a new release of any of them is worth a test run.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']

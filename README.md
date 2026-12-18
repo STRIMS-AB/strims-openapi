@@ -41,6 +41,7 @@ Maven:
 <plugin>
     <groupId>org.apache.maven.plugins</groupId>
     <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.16.0</version>
     <configuration>
         <annotationProcessorPaths>
             <path>
@@ -346,7 +347,10 @@ at the line that's wrong. It needs nothing but `javac`, so it works the same wit
 
 This runs the tests and builds the two samples, [`samples/spring-boot`](samples/spring-boot) and
 [`samples/jaxrs`](samples/jaxrs). Their documents end up in `samples/*/build/classes/java/main/META-INF/`.
-Releases are described in [RELEASING.md](RELEASING.md).
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organized, [CHANGELOG.md](CHANGELOG.md) lists what changed
+in each version, and [RELEASING.md](RELEASING.md) describes how releases are made. Please report vulnerabilities as
+[SECURITY.md](SECURITY.md) explains.
 
 ## License
 

@@ -1,0 +1,73 @@
+name: Bug report
+description: The generated document is wrong, a warning is wrong, or compiling fails.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The bugs fixed fastest come with the code that triggers them and the output you got.
+
+  - type: input
+    id: version
+    attributes:
+      label: strims-openapi version
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: jdk
+    attributes:
+      label: JDK
+      description: The JDK that compiles your code, as `java -version` shows it.
+      placeholder: Temurin 21.0.5
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build-tool
+    attributes:
+      label: Build tool
+      options:
+        - Gradle
+        - Maven
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: framework
+    attributes:
+      label: Framework and version
+      placeholder: Spring Boot 4.2.0 with Spring MVC, or Quarkus with Jakarta REST
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: >-
+        The smallest controller, resource or model class that shows the problem, and any `-Aopenapi.*` options you
+        pass.
+      render: java
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      description: >-
+        The relevant part of `openapi.yaml`, the `[openapi:…]` warning, or the compiler error. If strims-openapi
+        reported a bug in itself, include the stack trace it printed.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

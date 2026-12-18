@@ -33,18 +33,28 @@ The token belongs to the Central Portal account, so it can publish to every name
 ## Each release
 
 1. Check that the build on `main` is green.
-2. Tag the commit and push the tag:
+2. In [CHANGELOG.md](CHANGELOG.md), turn *Unreleased* into the new version with today's date, start an empty
+   *Unreleased* section above it, and update the links at the bottom. Commit and push.
+3. Tag that commit and push the tag:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.2.0
+   git push origin v0.2.0
    ```
 
-   The [Release workflow](.github/workflows/release.yml) builds and tests that version, signs it and uploads it.
-   The version comes from the tag; `gradle.properties` keeps the `-SNAPSHOT` version that local builds use.
-3. Open [Deployments](https://central.sonatype.com/publishing/deployments) on the Central Portal, check the files
+   The [Release workflow](.github/workflows/release.yml) builds and tests that version, signs it and uploads it, then
+   drafts a GitHub release with the version's section of the changelog. The version comes from the tag;
+   `gradle.properties` keeps the `-SNAPSHOT` version that local builds use.
+
+   If the changelog has no section for the version, the workflow stops before building. Delete the tag with
+   `git push origin :refs/tags/v0.2.0` and `git tag -d v0.2.0`, fix the changelog, then tag again.
+4. Open [Deployments](https://central.sonatype.com/publishing/deployments) on the Central Portal, check the files
    and the validation result, and click *Publish*. The release reaches Maven Central 10 to 30 minutes later.
-4. Optionally, create a GitHub release from the tag with the notable changes.
+5. Under [Releases](https://github.com/STRIMS-AB/strims-openapi/releases), check the draft and publish it.
+6. Once Maven Central has the version, update it in the README's *Quick start*, and set `version` in
+   [gradle.properties](gradle.properties) to the next `-SNAPSHOT`.
+
+`.github/scripts/release-notes.sh 0.2.0` prints the notes a version's GitHub release gets.
 
 To publish without the manual step, change `publishToMavenCentral()` to `publishToMavenCentral(true)` in
 [processor/build.gradle](processor/build.gradle).
@@ -55,4 +65,5 @@ To publish without the manual step, change `publishToMavenCentral()` to `publish
 ./gradlew publishToMavenLocal
 ```
 
-This installs `com.strims:strims-openapi:0.1.0-SNAPSHOT` in `~/.m2/repository`, without needing the signing key.
+This installs `com.strims:strims-openapi`, at the `-SNAPSHOT` version from [gradle.properties](gradle.properties), in
+`~/.m2/repository`, without needing the signing key.

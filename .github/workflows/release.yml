@@ -1,7 +1,8 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 builds and tests that version, signs it and uploads it to the Central Portal.
-# The deployment then waits on https://central.sonatype.com/publishing/deployments until someone clicks "Publish".
+# Pushing a tag such as v1.2.3 builds and tests that version, signs it and uploads it to the Central Portal, then
+# drafts a GitHub release with the version's section of CHANGELOG.md. The deployment waits on
+# https://central.sonatype.com/publishing/deployments until someone clicks "Publish"; publish the draft after that.
 # Setup and secrets: RELEASING.md.
 on:
   push:
@@ -13,6 +14,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -31,6 +34,16 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # Checked before anything is uploaded: the notes of the GitHub release come from this section.
+      - name: Check the changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! .github/scripts/release-notes.sh "$VERSION" > /dev/null; then
+            echo "::error file=CHANGELOG.md::No notes under '## [$VERSION]'. Add them, then tag that commit."
+            exit 1
+          fi
+
       - name: Build and test
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -45,3 +58,24 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: ./gradlew publishToMavenCentral -Pversion="$VERSION" --console=plain
+
+  # A job of its own, so the job holding the signing key and the Central token keeps a read-only GitHub token.
+  github-release:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Draft the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          .github/scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+          flags=(--draft --verify-tag --title "strims-openapi $VERSION" --notes-file "$RUNNER_TEMP/notes.md")
+          if [[ "$VERSION" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}"
